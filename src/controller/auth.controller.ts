@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import type { StringValue } from 'ms';
 
 
-const login = async (req:Request, res: Response) => {
+export const login = async (req:Request, res: Response) => {
     try {
         const { email, password } = req.body;
 
@@ -58,7 +58,7 @@ const login = async (req:Request, res: Response) => {
     };
 };
 
-const register = async (req: Request, res: Response) => {
+export const register = async (req: Request, res: Response) => {
     try {
         const { firstName, lastName, email, password } = req.body;
 
