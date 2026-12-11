@@ -1,6 +1,9 @@
+import { Request, Response } from "express";
 import User from "../models/user.model";
 import bcrypt from 'bcryptjs';
-import { Request, Response } from "express";
+import jwt from 'jsonwebtoken';
+import type { StringValue } from 'ms';
+
 
 const login = async (req:Request, res: Response) => {
     try {
@@ -22,8 +25,25 @@ const login = async (req:Request, res: Response) => {
             });
         };
 
+        const JWTSECRET = process.env.JWT_SECRET;
+        const JWTEXPIRE = process.env.JWT_EXPIRE_IN as StringValue;
+
+        if (!JWTSECRET || !JWTEXPIRE) {
+            throw new Error('JWT SECRET is not define');
+        };
+
+        const token = jwt.sign({
+            id: user._id
+        },
+            JWTSECRET,
+            {
+                expiresIn: JWTEXPIRE
+            }
+        );
+
         res.status(200).json({
             message: 'Connexion réussie.',
+            token: token,
             user: {
                 id: user._id,
                 firstName: user.firstName,
@@ -87,8 +107,6 @@ const register = async (req: Request, res: Response) => {
         };
 
         const hashedPassword = await bcrypt.hash(password, 12);
-
-
 
         await User.create({ firstName: normalizeFirstName, lastName: normalizeLastName, email: normalizeEmail, password: hashedPassword });
     
