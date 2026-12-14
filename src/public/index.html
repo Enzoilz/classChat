@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <main class="app">
+        <aside class="sidebar">
+            <h2>Salons</h2>
+
+            <ul id="rooms">
+                <li data-room="general" class="active">Général</li>
+                <li data-room="entraide">Entraide</li>
+                <li data-room="javascript">JavaScript</li>
+                <li data-room="nodejs">Node.js</li>
+                <li data-room="stage">Recherche de stage</li>
+            </ul>
+        </aside>
+
+        <section class="conversation">
+            <header class="conversation-header">
+                <h1 id="roomTitle">Général</h1>
+                <span>Salon de discussion</span>
+            </header>
+
+            <div id="messages" class="messages"></div>
+
+            <form id="messageForm">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Écrire un message..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit">Envoyer</button>
+            </form>
+        </section>
+    </main>
+
+</body>
+</html>

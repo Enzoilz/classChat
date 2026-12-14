@@ -1,7 +1,7 @@
 import User from "../models/user.model";
 import express, {Request, Response} from 'express';
 
-exports.getAll = async (req:Request, res:Response) => {
+const getAll = async (req:Request, res:Response) => {
     try {
         const users = await User.find();
 
@@ -14,3 +14,5 @@ exports.getAll = async (req:Request, res:Response) => {
         res.status(500).send(`Error : ${error}`);
     };
 };
+
+export default getAll;
