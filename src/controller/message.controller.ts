@@ -1,4 +1,5 @@
 import {Request, Response} from 'express';
+import { Server } from 'socket.io';
 import messageModels from '../models/message.models';
 import roomsModels from '../models/rooms.models';
 
@@ -39,8 +40,16 @@ class MessageController {
             const { slug } = req.params;
             const { content, author} = req.body;
 
-            const normalizeContent = content.trim().toLowerCase();
-            const normalizeAuthor = author.trim().toLowerCase();
+            if (
+                typeof content !== 'string' ||
+                typeof author !== 'string' ||
+                !content.trim() ||
+                !author.trim()
+            ) {
+                return res.status(400).json({
+                    message: 'Donnée invalides'
+                });
+            }
 
             const room = await roomsModels.findOne({ slug });
 
@@ -50,14 +59,21 @@ class MessageController {
                 });
             };
 
-            const messages = messageModels.create({
-                content: normalizeContent,
-                author: normalizeAuthor
+            const message = await messageModels.create({
+                content: content.trim(),
+                author: content.trim(),
+                room: room._id
             });
 
+            const io = req.app.get('io') as Server;
+
+            io.to(slug).emit('new-message', message)
+
             return res.status(200).json({
-                messages
+                message: 'Message envoyé',
+                data: message
             });
+            
         } catch (error) {
             res.status(500).json({
                 message: 'server error'

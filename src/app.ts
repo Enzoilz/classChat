@@ -11,14 +11,27 @@ import { createServer } from 'http';
 import indexRouter from './routes/index';
 import roomsRouter from './routes/rooms';
 import messageRouter from './routes/message';
+import roomsModels from './models/rooms.models';
 
 const app = express();
 const port = 3000;
 const server = createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  cors: {
+    origin: '*'
+  }
+});
 
-io.on('connection', (socket) => {
-  console.log('a user connected');
+app.set('io', io);
+
+io.on('connection', socket => {
+  socket.on('join-room', async (slug: string) => {
+    const room = await roomsModels.findOne({ slug });
+
+    if (!room) return;
+
+    socket.join(slug);
+  });
 });
 
 app.use(logger('dev'));
