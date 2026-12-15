@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassChat</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <main class="chat-container">
+
+        <aside class="sidebar">
+            <h2>ClassChat</h2>
+
+            <section class="create-room">
+                <h3>Créer un salon</h3>
+
+                <form id="createRoomForm">
+                    <input
+                        type="text"
+                        id="roomName"
+                        placeholder="Nom du salon"
+                        required
+                    >
+
+                    <textarea
+                        id="roomDescription"
+                        placeholder="Description du salon"
+                        required
+                    ></textarea>
+
+                    <button type="submit">Créer</button>
+                </form>
+
+                <p id="roomFeedback"></p>
+            </section>
+
+            <section class="room-section">
+                <h3>Salons</h3>
+                <ul id="rooms"></ul>
+            </section>
+        </aside>
+
+        <section class="chat">
+            <header class="chat-header">
+                <h1 id="roomTitle">Sélectionne un salon</h1>
+            </header>
+
+            <div id="messages" class="messages"></div>
+
+            <form id="messageForm" class="message-form">
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Écris ton message..."
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit">Envoyer</button>
+            </form>
+        </section>
+
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+    </script>
+</body>
+</html>

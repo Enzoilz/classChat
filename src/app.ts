@@ -5,21 +5,31 @@ import express, {NextFunction, Request, Response} from 'express';
 import path from 'path';
 import cookieParser from 'cookie-parser';
 import logger from 'morgan';
+import { Server } from 'socket.io';
+import { createServer } from 'http';
 
 import indexRouter from './routes/index';
 import roomsRouter from './routes/rooms';
+import messageRouter from './routes/message';
 
 const app = express();
 const port = 3000;
+const server = createServer(app);
+const io = new Server(server);
+
+io.on('connection', (socket) => {
+  console.log('a user connected');
+});
 
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, './public')));
+app.use(express.static(path.join(__dirname, '../public')));
 
 app.use('/api', indexRouter);
 app.use('/api/rooms', roomsRouter);
+app.use('/api/:slug', messageRouter);
 
 app.use(function(req: Request, res: Response, next: NextFunction) {
   next(createError(404));
@@ -27,7 +37,7 @@ app.use(function(req: Request, res: Response, next: NextFunction) {
 
 const startServer = async () => {
     await connectDB();
-    app.listen(port, () => {
+    server.listen(port, () => {
         console.log(`le serveur démarré sur le port : ${port}`);
     });
 };
