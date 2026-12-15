@@ -25,12 +25,17 @@ const io = new Server(server, {
 app.set('io', io);
 
 io.on('connection', socket => {
-  socket.on('join-room', async (slug: string) => {
-    const room = await roomsModels.findOne({ slug });
+  socket.on('join-room', async (slug) => {
+      const room = await roomsModels.findOne({ slug });
 
-    if (!room) return;
+      if (!room) return;
 
-    socket.join(slug);
+      if (socket.data.roomSlug) {
+          socket.leave(socket.data.roomSlug);
+      }
+
+      socket.join(slug);
+      socket.data.roomSlug = slug;
   });
 });
 
@@ -42,7 +47,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 app.use('/api', indexRouter);
 app.use('/api/rooms', roomsRouter);
-app.use('/api/:slug', messageRouter);
+app.use('/api/rooms/:slug', messageRouter);
 
 app.use(function(req: Request, res: Response, next: NextFunction) {
   next(createError(404));

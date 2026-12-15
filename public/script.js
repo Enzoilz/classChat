@@ -1,4 +1,6 @@
 
+const socket = io();
+
 const roomsContainer = document.querySelector('#rooms');
 const messagesContainer = document.querySelector('#messages');
 const roomTitle = document.querySelector('#roomTitle');
@@ -35,7 +37,15 @@ async function getRooms() {
         });
 
         if (rooms.length > 0) {
-            selectRoom(rooms[0]);
+            const selectedRoom = rooms.find(
+                room => room.slug === currentRoom
+            ) || rooms[0];
+
+            await selectRoom(selectedRoom);
+        } else {
+            currentRoom = null;
+            roomTitle.textContent = 'Aucun salon disponible';
+            messagesContainer.innerHTML = '';
         }
 
     } catch (error) {
@@ -54,22 +64,26 @@ async function selectRoom(room) {
         );
     });
 
+    socket.emit('join-room', currentRoom);
+
     await getMessages();
 }
 
 async function getMessages() {
+    if (!currentRoom) return;
+
     try {
         const response = await fetch(
-            `/api/rooms/${currentRoom}/messages`
+            `/api/rooms/${encodeURIComponent(currentRoom)}/messages`
         );
 
         if (!response.ok) {
             throw new Error('Impossible de récupérer les messages');
         }
 
-        const messages = await response.json();
+        const result = await response.json();
 
-        displayMessages(messages);
+        displayMessages(result.messages);
 
     } catch (error) {
         console.error(error);
@@ -94,9 +108,7 @@ function displayMessages(messages) {
 
         const date = document.createElement('span');
         date.classList.add('message-date');
-        date.textContent = new Date(
-            message.createdAt ?? message.date
-        ).toLocaleString('fr-FR');
+        date.textContent = new Date(message.createdAt).toLocaleString('fr-FR');
 
         element.append(author, content, date);
         messagesContainer.appendChild(element);
@@ -105,15 +117,48 @@ function displayMessages(messages) {
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
 
+function appendMessage(message) {
+    const element = document.createElement('div');
+    element.classList.add('message');
+
+    const author = document.createElement('p');
+    author.classList.add('message-author');
+    author.textContent =
+        message.author?.username ?? message.author ?? 'Utilisateur';
+
+    const content = document.createElement('p');
+    content.classList.add('message-content');
+    content.textContent = message.content;
+
+    const date = document.createElement('span');
+    date.classList.add('message-date');
+    date.textContent = new Date(message.createdAt).toLocaleString('fr-FR');
+
+    element.append(author, content, date);
+    messagesContainer.appendChild(element);
+
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+socket.on('new-message', message => {
+    if (!currentRoom) return;
+
+    appendMessage(message);
+});
+
 roomsContainer.addEventListener('click', event => {
     const roomElement = event.target.closest('li');
 
     if (!roomElement) return;
 
-    selectRoom({
+    const room = {
         slug: roomElement.dataset.room,
         name: roomElement.textContent
-    });
+    };
+
+    if (room.slug === currentRoom) return;
+
+    selectRoom(room);
 });
 
 createRoomForm.addEventListener('submit', async event => {
@@ -157,16 +202,19 @@ messageForm.addEventListener('submit', async event => {
     if (!content || !currentRoom) return;
 
     try {
-        const response = await fetch('/api/messages', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                content,
-                room: currentRoom
-            })
-        });
+        const response = await fetch(
+            `/api/rooms/${encodeURIComponent(currentRoom)}/messages`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content,
+                    author: 'Enzo'
+                })
+            }
+        );
 
         const result = await response.json();
 

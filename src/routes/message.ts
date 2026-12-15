@@ -1,8 +1,8 @@
 import express from 'express';
 import MessageController from '../controller/message.controller';
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 
-router.get('/message', MessageController.getMessage);
-router.post('/message', MessageController.createMessage)
+router.get('/messages', MessageController.getMessage);
+router.post('/messages', MessageController.createMessage)
 
 export default router;
