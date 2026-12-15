@@ -1,41 +1,36 @@
-import {Request, Response} from 'express';
+import {Request, Response, NextFunction} from 'express';
 import { Server } from 'socket.io';
 import messageModels from '../models/message.models';
 import roomsModels from '../models/rooms.models';
+import createError from 'http-errors';
+import successResponse from '../middleware/success.middleware';
 
 class MessageController {
     //constructor(parameters) {
         
     //}
 
-    getMessage = async (req: Request, res: Response) => {
+    getMessage = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const { slug } = req.params;
 
             const room = await roomsModels.findOne({ slug });
 
             if (!room) {
-                return res.status(404).json({
-                    message: 'Salon introuvable'
-                });
+                return next(createError(404, 'Salon introuvable'));
             };
 
             const messages = await messageModels.find({
                 room: room._id
             });
 
-            return res.status(200).json({
-                messages
-            });
-            
+            return successResponse(res, "OK", messages, 200); 
         } catch (error) {
-            res.status(500).json({
-                message: 'server error'
-            });
+            return next(createError(500, 'Server Error'));
         };
     };
 
-    createMessage = async (req: Request, res: Response) => {
+    createMessage = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const { slug } = req.params;
             const { content, author} = req.body;
@@ -46,17 +41,13 @@ class MessageController {
                 !content.trim() ||
                 !author.trim()
             ) {
-                return res.status(400).json({
-                    message: 'Donnée invalides'
-                });
+                return next(createError(400, 'Donnée invalides'));
             }
 
             const room = await roomsModels.findOne({ slug });
 
             if (!room) {
-                return res.status(404).json({
-                    message: 'Impossible de récupéré le salon'
-                });
+                return next(createError(404, 'Impossible de récupéré le salon'));
             };
 
             const message = await messageModels.create({
@@ -69,15 +60,9 @@ class MessageController {
 
             io.to(slug).emit('new-message', message)
 
-            return res.status(200).json({
-                message: 'Message envoyé',
-                data: message
-            });
-            
+            return successResponse(res, "Message envoyé", message, 200);
         } catch (error) {
-            res.status(500).json({
-                message: 'server error'
-            });
+            next(createError(500, 'Server Error'));
         };
     };
 };

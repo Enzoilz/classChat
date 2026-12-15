@@ -1,30 +1,28 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
+import createError from 'http-errors';
 import roomsModels from "../models/rooms.models";
+import successResponse from "../middleware/success.middleware";
 
 class RoomController {
     //constructor() {
         
     //}
 
-    getRoomsAll = async (req: Request, res: Response) => {
+    getRoomsAll = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const rooms = await roomsModels.find();
 
             if (rooms.length == 0) {
-                return res.status(404).json({
-                    message: "il n'y a pas de salon pour le moment"
-                });
+                return next(createError(404, "il n'y a pas de salon pour le moment"));
             };
 
-            res.status(200).json(rooms);
+            return successResponse(res, 'OK', rooms, 200);
         } catch (error) {
-            res.status(500).json({
-                message: 'Error server'
-            });
-        }
+            next(createError(500, 'Server Error'));
+        };
     };
 
-    createRoom = async (req: Request, res: Response) => {
+    createRoom = async (req: Request, res: Response, next: NextFunction) => {
         try {
             const {name, description} = req.body;
 
@@ -32,18 +30,14 @@ class RoomController {
                 typeof name !== 'string' ||
                 typeof description !== 'string'
             ) {
-                return res.status(400).json({
-                    message: "Le format n'est pas valide"
-                });
+                return next(createError(400, "Le format n'est pas valide"))
             };
 
             const cleanName = name.trim();
             const cleanDesc = description.trim();
 
             if (cleanName == "" || cleanDesc == "") {
-                return res.status(400).json({
-                    message: "Le nom et le prenom sont requis pour l'inscription"
-                });
+                return next(createError(400, "Le nom et le prenom sont requis pour la création du salon"));
             };
 
             const cleanSlug = cleanName.toLowerCase();
@@ -51,20 +45,14 @@ class RoomController {
             const rooms = await roomsModels.findOne({ name: cleanName });
 
             if (rooms) {
-                return res.status(409).json({
-                    message: 'Le salon exist déjà'
-                });
+                return next(createError(409, 'Le salon exist déjà'));
             };
 
             await roomsModels.create({ name: cleanName, description: cleanDesc, slug: cleanSlug });
 
-            res.status(201).json({
-                message: `Salon crée ${cleanName}`,
-            });
+            return successResponse(res, `Salon crée ${cleanName}`, rooms, 201);
         } catch (error) {
-            res.status(500).json({
-                message: 'Server Error'
-            });
+            next(createError(500, 'Server Error'));
         };
     };
 };

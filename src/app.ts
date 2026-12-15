@@ -12,6 +12,7 @@ import indexRouter from './routes/index';
 import roomsRouter from './routes/rooms';
 import messageRouter from './routes/message';
 import roomsModels from './models/rooms.models';
+import errorMiddleware from './middleware/error.middleware';
 
 const app = express();
 const port = 3000;
@@ -52,6 +53,8 @@ app.use('/api/rooms/:slug', messageRouter);
 app.use(function(req: Request, res: Response, next: NextFunction) {
   next(createError(404));
 });
+
+app.use(errorMiddleware);
 
 const startServer = async () => {
     await connectDB();
